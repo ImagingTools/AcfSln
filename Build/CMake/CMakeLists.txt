@@ -13,7 +13,10 @@ endif()
 
 include(${ACFSLNDIR}/Config/CMake/AcfSlnEnv.cmake)
 
-set(ACF_QT_COMPONENTS Core Widgets Gui Xml Network Svg Concurrent PrintSupport)
+set(ACF_QT_COMPONENTS Core Widgets Gui Xml Network Svg Concurrent)
+if(NOT EMSCRIPTEN)
+	list(APPEND ACF_QT_COMPONENTS PrintSupport)
+endif()
 if(QT_VERSION_MAJOR EQUAL 5)
 	list(APPEND ACF_QT_COMPONENTS XmlPatterns)
 endif()
