@@ -3,6 +3,7 @@
 
 
 // Qt includes
+#include <QtCore/QByteArray>
 #include <QtCore/QVector>
 #if QT_VERSION < 0x050000
 #include <QtGui/QMessageBox>
@@ -26,6 +27,34 @@ static int s_argc = 0;
 static QVector<char*> s_argv = QVector<char*>();
 
 
+#ifdef Q_OS_WIN
+
+
+namespace
+{
+
+
+/**
+	Check whether the program is started with the key -e (-exec) of QtServiceBase::exec(): in the foreground, as a regular application.
+*/
+bool IsForegroundRun(int argc, char** argv)
+{
+	if (argc < 2){
+		return false;
+	}
+
+	const QByteArray key(argv[1]);
+
+	return (key == "-e") || (key == "-exec");
+}
+
+
+} // namespace
+
+
+#endif // Q_OS_WIN
+
+
 // public methods
 
 QStringList CServiceApplicationComp::GetApplicationArguments(int argc, char** argv) const
@@ -35,7 +64,7 @@ QStringList CServiceApplicationComp::GetApplicationArguments(int argc, char** ar
 	for (int argIndex = 0; argIndex < argc; argIndex++){
 		applicationArguments.push_back(QString().fromLocal8Bit(argv[argIndex]));
 	}
-	
+
 	return applicationArguments;
 }
 
@@ -55,6 +84,12 @@ int CServiceApplicationComp::Execute(int argc, char** argv)
 		return m_applicationCompPtr->Execute(argc, argv);
 	}
 #else
+	// A run in the foreground goes to the application as on the other systems. The service control manager is not used: the service
+	// is neither installed nor started, so the run needs neither an installed service nor the rights of an administrator
+	if (IsForegroundRun(argc, argv)){
+		return m_applicationCompPtr.IsValid() ? m_applicationCompPtr->Execute(argc, argv) : -1;
+	}
+
 	Q_ASSERT(m_serviceNameAttrPtr.IsValid());
 	Q_ASSERT(m_serviceDescriptionAttrPtr.IsValid());
 
@@ -83,7 +118,7 @@ int CServiceApplicationComp::Execute(int argc, char** argv)
 			instalArguments[1] = "-i";
 			instalArguments[2] = "";
 			instalArguments[3] = "";
-			
+
 			// append user defined application's arguments:
 			for (int i = 4; i < argc + 3; ++i){
 				instalArguments[i] = argvData[i - 3].data();
@@ -95,7 +130,7 @@ int CServiceApplicationComp::Execute(int argc, char** argv)
 						argc + 3,
 						(char**)instalArguments.data(),
 						serviceName));
-			
+
 			m_servicePtr->setServiceDescription(*m_serviceDescriptionAttrPtr);
 
 			if (m_failureResetPeriodMinutesAttrPtr.IsValid() && m_failureActionTypesAttrPtr.IsValid() && m_failureRetryDelaysSecAttrPtr.IsValid()) {
@@ -131,7 +166,7 @@ int CServiceApplicationComp::Execute(int argc, char** argv)
 			if (retVal == 0){
 				QApplication* appPtr = dynamic_cast<QApplication*>(QCoreApplication::instance());
 				QString installMessage = QString(QCoreApplication::tr("Service: %1 was succesfully installed.\nNow you can start the service from the Service Manager.")).arg(serviceName);
-				if (appPtr != NULL){				
+				if (appPtr != NULL){
 					QMessageBox::information(
 								NULL,
 								QCoreApplication::tr("ACF Service Application"), installMessage);
@@ -186,7 +221,7 @@ QStringList CServiceApplicationComp::GetApplicationArguments() const
 
 
 // reimplemented (QObject)
-	
+
 bool CServiceApplicationComp::eventFilter(QObject* sourcePtr, QEvent* eventPtr)
 {
 #ifdef Q_OS_WIN
@@ -204,7 +239,7 @@ bool CServiceApplicationComp::eventFilter(QObject* sourcePtr, QEvent* eventPtr)
 
 				widgetPtr->hide();
 
-				return true;	
+				return true;
 			}
 		}
 	}
@@ -229,7 +264,7 @@ void CServiceApplicationComp::OnTrayIconActivated(QSystemTrayIcon::ActivationRea
 			if (mainWdigetPtr != NULL && mainWdigetPtr->IsGuiCreated()){
 				QWidget* widgetPtr = mainWdigetPtr->GetWidget();
 				Q_ASSERT(widgetPtr != NULL);
-				
+
 				if (widgetPtr->isHidden()){
 					widgetPtr->show();
 				}
@@ -237,7 +272,7 @@ void CServiceApplicationComp::OnTrayIconActivated(QSystemTrayIcon::ActivationRea
 					widgetPtr->activateWindow();
 				}
 			}
-		}	
+		}
 	}
 }
 

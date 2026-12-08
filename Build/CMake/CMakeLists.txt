@@ -119,6 +119,8 @@ endif()
 
 #-------- Tests -----------
 if (BUILD_TESTING)
+	add_subdirectory("${INCLUDE_DIR}/iservice/Test/CMake" "${AUX_INCLUDE_DIR}/iservice/Test")
+	add_dependencies(iserviceTest iservice)
 	add_subdirectory("../../Tests/JsonArchiveIntergrationTest/CMake" "${AUX_INCLUDE_DIR}/Tests/JsonArchiveIntergrationTest")
 	add_dependencies(JsonArchiveIntergrationTest imeas)
 endif()
