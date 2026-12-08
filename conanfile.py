@@ -204,6 +204,8 @@ class AcfSlnConan(ConanFile):
                 compiler = 'GCCLinux'
             else:
                 compiler = 'ClangLinux'
+        elif self.settings.os == 'Emscripten':
+            compiler = 'ClangWasm'
         else:
             compiler = 'ClangOSX'
 
@@ -211,6 +213,8 @@ class AcfSlnConan(ConanFile):
             arch = 'x64'
         elif self.settings.arch == 'armv8':
             arch = 'arm64'
+        elif self.settings.arch == 'wasm':
+            arch = 'wasm32'
         else:
             arch = 'x86'
 
@@ -238,19 +242,20 @@ class AcfSlnConan(ConanFile):
              src=os.path.join(self.source_folder, "AuxInclude"),
              dst=os.path.join(self.package_folder, "Lib", self._build_folder_suffix()),
              keep_path=False)
-        cp(["*.exe", "*.dll", "*.pdb", "*.arp"], "Bin")
-        if self.settings.os != 'Windows':
-            cp(["*"], os.path.join("Bin", self._build_folder_suffix()))
+        if self.settings.os != 'Emscripten':
+            cp(["*.exe", "*.dll", "*.pdb", "*.arp"], "Bin")
+            if self.settings.os != 'Windows':
+                cp(["*"], os.path.join("Bin", self._build_folder_suffix()))
 
-        from shlex import join
-        bin_subdir = self.package_path / "Bin" / self._build_folder_suffix()
-        self.output.info(f"Processing: {bin_subdir}")
-        assert os.path.isdir(bin_subdir)
-        if self.settings.os == 'Linux':
-            # installation is done not with cmake, remove rpath manually
-            for file in bin_subdir.iterdir():
-                self.output.info(f"Removing rpath from {file.name}")
-                self.run(join(["patchelf", "--remove-rpath", str(file)]))
+            from shlex import join
+            bin_subdir = self.package_path / "Bin" / self._build_folder_suffix()
+            self.output.info(f"Processing: {bin_subdir}")
+            assert os.path.isdir(bin_subdir)
+            if self.settings.os == 'Linux':
+                # installation is done not with cmake, remove rpath manually
+                for file in bin_subdir.iterdir():
+                    self.output.info(f"Removing rpath from {file.name}")
+                    self.run(join(["patchelf", "--remove-rpath", str(file)]))
 
     def _collect_libs(self):
         prefix = ''
