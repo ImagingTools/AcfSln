@@ -119,10 +119,14 @@ endif()
 
 #-------- Tests -----------
 if (BUILD_TESTING)
+	enable_testing()
+	include("${ACFDIR}/Config/CMake/AcfTestRegistration.cmake")
 	add_subdirectory("${INCLUDE_DIR}/iservice/Test/CMake" "${AUX_INCLUDE_DIR}/iservice/Test")
 	add_dependencies(iserviceTest iservice)
+	add_tests(LABEL unit TARGETS iserviceTest)
 	add_subdirectory("../../Tests/JsonArchiveIntergrationTest/CMake" "${AUX_INCLUDE_DIR}/Tests/JsonArchiveIntergrationTest")
 	add_dependencies(JsonArchiveIntergrationTest imeas)
+	add_tests(LABEL unit TARGETS JsonArchiveIntergrationTest)
 endif()
 
 # Declare target-based deps so include paths/link order propagate transitively across AcfSln libraries.
