@@ -25,7 +25,10 @@ find_dependency(Acf)
 # (Qt@ACFSLN_QT_VERSION_MAJOR@::*) resolve to a compatible Qt installation.
 set(ACFSLN_QT_VERSION_MAJOR "@ACFSLN_QT_VERSION_MAJOR@")
 
-set(_acfsln_qt_components Core Gui Widgets Xml Network Svg Concurrent PrintSupport)
+set(_acfsln_qt_components Core Gui Widgets Xml Network Svg Concurrent)
+if(NOT EMSCRIPTEN)
+	list(APPEND _acfsln_qt_components PrintSupport)
+endif()
 if(ACFSLN_QT_VERSION_MAJOR EQUAL 5)
 	list(APPEND _acfsln_qt_components XmlPatterns)
 endif()
