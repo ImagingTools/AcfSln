@@ -17,7 +17,7 @@ class CHearBeatQuestion;
 CHeartbeatAnswer::CHeartbeatAnswer()
 :	m_versionNumber(0),
 	m_stationState(S_UNKNOWN),
-	m_versionInfo(NULL)
+	m_versionInfo(this)
 {
 }
 
@@ -26,7 +26,7 @@ CHeartbeatAnswer::CHeartbeatAnswer(const CHeartbeatQuestion& question)
 :	BaseClass(question),
 	m_versionNumber(0),
 	m_stationState(S_UNKNOWN),
-	m_versionInfo(NULL)
+	m_versionInfo(this)
 {
 }
 
@@ -41,7 +41,7 @@ CHeartbeatAnswer::CHeartbeatAnswer(const CHeartbeatAnswer& answer)
 	m_loggedUser(answer.m_loggedUser),
 	m_loggedComputer(answer.m_loggedComputer),
 	m_loggedIp(answer.m_loggedIp),
-	m_versionInfo(answer.m_versionInfo)
+	m_versionInfo(this)
 {
 }
 
